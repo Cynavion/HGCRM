@@ -1,0 +1,29 @@
+<table id="edit-table"
+       hx-get="{% url 'group' 'table' %}"
+       hx-trigger="dataChanged from:body"
+       class="{{ table_css }}">
+
+    <thead class="{{ thead_css }}">
+        <tr>
+            <th scope="col" class="{{ th_css }}">Name</th>
+            <th scope="col" class="{{ th_css }}">Berechtigungen</th>
+            <th scope="col" class="{{ th_css }}">Mitglieder</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for group in groups %}
+        <tr x-show="show_item($el)"
+            @click="showEditForm = true" :disabled="showEditForm"
+            hx-get="{% url 'group' 'edit' group.id %}"
+            hx-target="#edit-form"
+            hx-swap="outerHTML"
+            class="{{ row_css }}">
+
+                <td class="{{ cell_primary_css }}">{{ group.name }}</td>
+                <td class="{{ cell_css }}">{{ group.permissions.count }}</td>
+                <td class="{{ cell_css }}">{{ group.user_set.count }}</td>
+
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

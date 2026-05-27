@@ -1,0 +1,103 @@
+{% load widget_tweaks %}
+
+<form id="edit-form"
+      hx-post="{% url 'firmenstamm' %}{% if pk != '0' %}{{ pk }}{% else %}0{% endif %}/"
+      hx-encoding='multipart/form-data'
+      hx-trigger="submit"
+      hx-swap="outerHTML"
+      x-data="{submitted: {% if success %}1{% else %}-1{% endif %}}"
+      @keyup="submitted = 0"
+      @change="submitted = 0"
+      @beforeunload.window="if (submitted == 0) $event.preventDefault()"
+      action="#">
+
+    <h2 class="text-lg font-bold text-white">{% if pk != '0' %}Firmenstamm "{{ form.name.value }}" bearbeiten{% else %}Neuen Firmenstamm erstellen{% endif %}</h2>
+    <hr class="h-px my-3 border-0 bg-amber-500" />
+
+    <div class="grid grid-cols-4 gap-x-4 gap-y-3 mb-4">
+
+        <!-- Identität -->
+        <h3 class="{{ header_css }}">Identität</h3>
+        <div>
+            <label for="company_number" class="{{ label_css }}">Firmennummer</label>
+            {% render_field form.company_number class=field_css %}
+        </div>
+        <div class="col-span-2">
+            <label for="name" class="{{ label_css }}">Firmenname</label>
+            {% render_field form.name class=field_css %}
+        </div>
+        <div>
+            <label for="cluster" class="{{ label_css }}">Cluster</label>
+            {% render_field form.cluster class=field_css %}
+        </div>
+        <div @click="submitted = 0">
+            <label for="logo" class="{{ label_css }}">Logo</label>
+            {% render_field form.logo class=field_css %}
+        </div>
+        <div>
+            <label class="{{ label_css }}">Vorschau</label>
+            {% if pk != '0' and form.logo.value %}
+                <img class="h-10 rounded-sm bg-white p-1" src="/media/{{ form.logo.value }}" alt="Logo-Vorschau"/>
+            {% else %}
+                <span class="text-sm text-gray-500 italic">Kein Logo</span>
+            {% endif %}
+        </div>
+
+        <!-- Anschrift -->
+        <h3 class="{{ header_css }} mt-2">Anschrift</h3>
+        <div>
+            <label for="street" class="{{ label_css }}">Straße</label>
+            {% render_field form.street class=field_css %}
+        </div>
+        <div>
+            <label for="postcode" class="{{ label_css }}">PLZ</label>
+            {% render_field form.postcode class=field_css %}
+        </div>
+        <div>
+            <label for="city" class="{{ label_css }}">Ort</label>
+            {% render_field form.city class=field_css %}
+        </div>
+        <div>
+            <label for="country" class="{{ label_css }}">Land</label>
+            {% render_field form.country class=field_css %}
+        </div>
+
+        <!-- Steuer & Recht -->
+        <h3 class="{{ header_css }} mt-2">Steuer &amp; Recht</h3>
+        <div>
+            <label for="tax_number" class="{{ label_css }}">Steuernummer</label>
+            {% render_field form.tax_number class=field_css %}
+        </div>
+        <div>
+            <label for="vat_id" class="{{ label_css }}">USt-IdNr</label>
+            {% render_field form.vat_id class=field_css %}
+        </div>
+        <div>
+            <label for="commercial_register" class="{{ label_css }}">Handelsregister</label>
+            {% render_field form.commercial_register class=field_css %}
+        </div>
+        <div>
+            <label for="managing_director" class="{{ label_css }}">Geschäftsführer</label>
+            {% render_field form.managing_director class=field_css %}
+        </div>
+
+        <!-- Kontakt -->
+        <h3 class="{{ header_css }} mt-2">Kontakt</h3>
+        <div>
+            <label for="phone" class="{{ label_css }}">Telefon</label>
+            {% render_field form.phone class=field_css %}
+        </div>
+        <div>
+            <label for="email" class="{{ label_css }}">E-Mail</label>
+            {% render_field form.email class=field_css %}
+        </div>
+        <div class="col-span-2">
+            <label for="website" class="{{ label_css }}">Webseite</label>
+            {% render_field form.website class=field_css %}
+        </div>
+
+    </div>
+
+    {% include 'partials/editButtons.html' %}
+
+</form>

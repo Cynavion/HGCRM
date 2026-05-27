@@ -1,0 +1,19 @@
+{
+  "scripts": {
+    "copy-vendor": "cp node_modules/alpinejs/dist/cdn.min.js static/js/alpine.min.js && cp node_modules/@alpinejs/persist/dist/cdn.min.js static/js/alpine-persist.min.js && cp node_modules/htmx.org/dist/htmx.min.js static/js/htmx.min.js",
+    "update-vendor": "npm update alpinejs @alpinejs/persist htmx.org && npm run copy-vendor",
+    "build-css": "tailwindcss -i ./static/tailwind/input.css -o ./static/tailwind/output.css",
+    "watch-css": "tailwindcss -i ./static/tailwind/input.css -o ./static/tailwind/output.css --watch",
+    "sync-icons": "node bin/sync-icons.mjs"
+  },
+  "dependencies": {
+    "@alpinejs/persist": "^3.14.9",
+    "@tailwindcss/cli": "^4.2.2",
+    "alpinejs": "^3.14.9",
+    "htmx.org": "^2.0.4",
+    "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "lucide-static": "^1.16.0"
+  }
+}

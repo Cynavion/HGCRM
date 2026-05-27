@@ -1,0 +1,10 @@
+# pip install -U -r requirements.txt
+Django==6.0.5
+psycopg2-binary==2.9.10
+django-widget-tweaks==1.5.1
+django-countries==8.2.0
+django-cleanup==9.0.0        # deletes orphaned media files when a record/file is removed
+django-browser-reload==1.21.0  # dev-only live reload on template/static changes
+
+pyotp==2.9.0   # TOTP 2FA
+qrcode==8.0    # enrollment QR — we render SVG from the matrix ourselves (no Pillow/lxml)

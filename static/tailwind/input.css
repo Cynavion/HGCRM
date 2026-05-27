@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Alpine x-cloak: hide elements until Alpine initialises them. */
+@layer base {
+  [x-cloak] { display: none !important; }
+}
+
+/* Tailwind auto-detects classes in templates. Class strings also live in
+   Python (e.g. context-processor UI presets like field_css / label_css),
+   so declare the app packages as scan sources explicitly — don't rely on
+   implicit auto-detection for those. .venv / node_modules stay excluded
+   via .gitignore. */
+@source "../../hgcrm";
+@source "../../core";
+@source "../../masterdata";
+
+@layer utilities {
+  .no-spinner::-webkit-inner-spin-button,
+  .no-spinner::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .no-spinner {
+    -moz-appearance: textfield; /* Firefox */
+  }
+}

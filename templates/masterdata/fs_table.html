@@ -1,0 +1,47 @@
+<table id="edit-table"
+       hx-get="{% url 'firmenstamm' 'table' %}"
+       hx-trigger="dataChanged from:body"
+       class="{{ table_css }}">
+
+    <thead class="{{ thead_css }}">
+        <tr>
+            <th scope="col" class="{{ th_css }}">Firmenname</th>
+            <th scope="col" class="{{ th_css }}">Ort</th>
+            <th scope="col" class="{{ th_css }}">Firmennummer</th>
+            <th scope="col" class="{{ th_css }}">Cluster</th>
+            <th scope="col" class="{{ th_css }}">USt-IdNr</th>
+            <th scope="col" class="{{ th_css }}">Telefon</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for company in companies %}
+        <tr x-show="show_item($el)"
+            @click="showEditForm = true" :disabled="showEditForm"
+            hx-get="{% url 'firmenstamm' 'edit' company.id %}"
+            hx-target="#edit-form"
+            hx-swap="outerHTML"
+            class="{{ row_css }}">
+
+                <td class="{{ cell_primary_css }}">
+                    {{ company.name }}
+                </td>
+                <td class="{{ cell_css }}">
+                    {{ company.city }}
+                </td>
+                <td class="{{ cell_css }}">
+                    {{ company.company_number }}
+                </td>
+                <td class="{{ cell_css }}">
+                    {{ company.get_cluster_display }}
+                </td>
+                <td class="{{ cell_css }}">
+                    {{ company.vat_id }}
+                </td>
+                <td class="{{ cell_css }}">
+                    {{ company.phone }}
+                </td>
+
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

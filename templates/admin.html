@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load icons %}
+
+{% block content %}
+
+<div class="mx-auto">
+
+    <div x-data="{showEditForm: false}" x-init="
+        const params = new URLSearchParams(window.location.search);
+        const recordId = params.get('record');
+        if (recordId) {
+            showEditForm = true;
+            sessionStorage.setItem('_x_currentTab', JSON.stringify('Stammdaten'));
+            $nextTick(() => {
+                htmx.ajax('GET', '{% url url_name 'edit' 0 %}'.replace('/0/', `/${recordId}/`), {target: '#edit-form', swap: 'outerHTML'});
+            });
+        }
+
+        // Watch for form opening/closing
+        $watch('showEditForm', (value) => {
+            if (!value) {
+                // Form closed - remove record param
+                history.replaceState(null, '', window.location.pathname);
+            }
+        });
+
+        // Listen to HTMX events to extract record ID from URLs
+        document.body.addEventListener('htmx:afterSwap', (event) => {
+            if (showEditForm && event.target.id === 'edit-form') {
+                const form = event.target.querySelector('[hx-post]') || event.target;
+                const postUrl = form.getAttribute('hx-post');
+                if (postUrl) {
+                    const match = postUrl.match(/\/(\d+)\//);
+                    if (match) {
+                        const id = match[1];
+                        history.replaceState(null, '', '?record=' + id);
+                    }
+                }
+            }
+        });
+    ">
+
+        <div class="px-4">
+            <div class="mb-4 rounded-lg shadow-sm p-8 bg-gray-700">
+                <h3 class="mb-4 text-xl font-bold text-white">{{ heading }}</h3>
+
+                <div x-data="{pos: {{ filter_options.0.id }}, search: '', show_item(el) {return this.search === '' || el.getElementsByTagName('td')[this.pos].textContent.toLowerCase().includes(this.search.toLowerCase())} }">
+
+                    <div class='flex flex-row'>
+                        <input type="search" class="mb-2 p-2 rounded-lg bg-gray-200" placeholder="Filter" x-model="search">
+                        <select x-model="pos" class="ml-3 mb-2 px-2 rounded-lg bg-gray-200">
+                            {% for option in filter_options %}
+                                <option value="{{ option.id }}">{{ option.name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <div class="ml-auto">
+                            <button @click="sessionStorage.setItem('_x_currentTab', JSON.stringify('Stammdaten')); showEditForm = true" :disabled="showEditForm"
+                                    hx-get="{% url url_name 'edit' 0 %}"
+                                    hx-target="#edit-form"
+                                    hx-swap="outerHTML"
+                                    class="{% if hide_create_button %}hidden{% else %}inline-flex{% endif %}
+                                            text-white font-medium rounded-lg px-5 py-3 mr-2 mb-2 bg-blue-600 hover:bg-blue-700 cursor-pointer
+                                            focus:outline-hidden focus:ring-2 focus:ring-amber-500">
+                                {% icon "plus" "w-6 h-6 mr-3" %}
+                                Neu erstellen
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="h-2" />
+                    {% include template_table %}
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="px-4" x-show="showEditForm">
+
+            <div class="fixed flex inset-0 z-50 overflow-auto bg-black/60 py-4">
+                <div class="relative bg-gray-800 p-8 w-10/12 m-auto flex-col flex rounded-lg border border-gray-700">
+
+                    {% include template_edit %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock content %}

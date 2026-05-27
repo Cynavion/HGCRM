@@ -1,0 +1,58 @@
+{% load static %}
+{% load icons %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HGCRM Login</title>
+
+    <link rel="stylesheet" href="{% static 'tailwind/output.css' %}?v={{ VERSION }}">
+    <script src="{% static 'js/alpine.min.js' %}" defer></script>
+
+    <meta name="theme-color" content="#ffffff" />
+</head>
+
+<body>
+<div class='overflow-x-hidden bg-slate-200 min-h-screen select-none'>
+    <div class='absolute flex flex-col top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-amber-500 p-10 rounded-2xl bg-white'>
+        <div class='mx-auto font-bold text-4xl tracking-widest text-slate-900'>
+            <span class="text-amber-500">HG</span><span>CRM</span>
+        </div>
+        <h1 class='mx-auto font-light text-2xl mt-8 mb-6 text-slate-900'>Login</h1>
+
+        <form class='flex flex-col mt-3' method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <input value="{{ redirect_to }}" name="redirect_to" id="redirect_to" hidden>
+
+            {% if error %}<div class="text-red-500 font-bold mb-3 p-3 border border-red-700 rounded-xl">Nutzer-ID oder Passwort inkorrekt.</div>{% endif %}
+
+            <div class='mx-auto flex flex-col mb-4 w-96'>
+                <label for="username" class="px-2 mb-1 text-md text-gray-600 capitalize font-semibold">Nutzer-ID</label>
+                <input placeholder="" type="text" name='username' id="username" autofocus class='text-md p-3 text-gray-700 rounded-2xl shadow-xl bg-white border border-slate-300' required/>
+            </div>
+
+            <div class='mx-auto flex flex-col mb-4 w-96' x-data="{ show: false }">
+                <label for="password" class="px-2 mb-1 text-md text-gray-600 capitalize font-semibold">Passwort</label>
+                <div class="relative">
+                    <input placeholder="" :type="show ? 'text' : 'password'" name='password' id="password" class='text-md p-3 text-gray-700 rounded-2xl shadow-xl bg-white border border-slate-300 w-full' required/>
+                    <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 cursor-pointer">
+                        <span x-show="!show">{% icon "eye" "h-6" %}</span>
+                        <span x-show="show" x-cloak>{% icon "eye-off" "h-6" %}</span>
+                    </button>
+                </div>
+            </div>
+
+            <button class='mt-7 border-slate-600 border rounded-full p-4 hover:bg-slate-800 hover:text-white cursor-pointer' type="submit">
+                <span class="mx-auto inline-flex my-auto">
+                    {% icon "log-in" "w-6 h-6 mr-3" %}
+                    Einloggen
+                </span>
+            </button>
+        </form>
+
+    </div>
+</div>
+</body></html>

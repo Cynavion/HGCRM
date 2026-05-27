@@ -1,0 +1,10 @@
+{% load icons %}
+<div class="{% if background == 'light' %}scale-125 mt-8 {% endif %}mb-3 flex items-start gap-2 p-3 rounded-lg border text-sm {% if background == 'light' %}{% if type == 'error' %}border-red-300 bg-red-50 text-red-800{% elif type == 'info' %}border-sky-300 bg-sky-50 text-sky-800{% else %}border-yellow-400 bg-yellow-50 text-yellow-800{% endif %}{% else %}{% if type == 'error' %}border-red-500/40 bg-red-500/10 text-red-200{% elif type == 'info' %}border-sky-500/40 bg-sky-500/10 text-sky-200{% else %}border-yellow-500/40 bg-yellow-500/10 text-yellow-200{% endif %}{% endif %}">
+    <span class="inline-flex shrink-0 mt-0.5 {% if background == 'light' %}{% if type == 'error' %}text-red-500{% elif type == 'info' %}text-sky-500{% else %}text-yellow-500{% endif %}{% else %}{% if type == 'error' %}text-red-400{% elif type == 'info' %}text-sky-400{% else %}text-yellow-400{% endif %}{% endif %}">
+        {% if type == 'error' %}{% icon "circle-alert" "h-5 w-5" %}{% elif type == 'info' %}{% icon "info" "h-5 w-5" %}{% else %}{% icon "triangle-alert" "h-5 w-5" %}{% endif %}
+    </span>
+    <div>
+        <div class="font-semibold">{{ header }}</div>
+        <div class="text-xs mt-0.5 {% if background == 'light' %}{% if type == 'error' %}text-red-700{% elif type == 'info' %}text-sky-700{% else %}text-yellow-700{% endif %}{% else %}{% if type == 'error' %}text-red-300/90{% elif type == 'info' %}text-sky-300/90{% else %}text-yellow-300/90{% endif %}{% endif %}">{{ message }}</div>
+    </div>
+</div>

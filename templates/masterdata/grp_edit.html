@@ -1,0 +1,37 @@
+{% load widget_tweaks %}
+
+<form id="edit-form"
+      hx-post="{% url 'group' %}{% if pk != '0' %}{{ pk }}{% else %}0{% endif %}/"
+      hx-trigger="submit"
+      hx-swap="outerHTML"
+      x-data="{submitted: {% if success %}1{% else %}-1{% endif %}}"
+      @keyup="submitted = 0"
+      @change="submitted = 0"
+      @beforeunload.window="if (submitted == 0) $event.preventDefault()"
+      action="#">
+
+    <h2 class="text-lg font-bold text-white">{% if pk != '0' %}Gruppe "{{ form.name.value }}" bearbeiten{% else %}Neue Gruppe erstellen{% endif %}</h2>
+    <hr class="h-px my-3 border-0 bg-amber-500" />
+
+    <div class="grid grid-cols-4 gap-x-4 gap-y-3 mb-4">
+
+        <!-- Gruppe -->
+        <h3 class="{{ header_css }}">Gruppe</h3>
+        <div class="col-span-2">
+            <label for="name" class="{{ label_css }}">Name</label>
+            {% render_field form.name class=field_css %}
+        </div>
+
+        <!-- Berechtigungen -->
+        <h3 class="{{ header_css }} mt-2">Berechtigungen</h3>
+        <div class="col-span-4">
+            <label for="permissions" class="{{ label_css }}">Berechtigungen</label>
+            {% render_field form.permissions class=field_css size="14" %}
+            <p class="mt-1 text-xs text-gray-400">Mitglieder werden je Benutzer in der Benutzerverwaltung zugewiesen.</p>
+        </div>
+
+    </div>
+
+    {% include 'partials/editButtons.html' %}
+
+</form>

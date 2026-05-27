@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+db.sqlite3
+/media/*
+!/media/.gitkeep
+
+# Node / Tailwind
+node_modules/
+/static/js/
+/static/tailwind/output.css
+
+# OS
+.DS_Store

@@ -1,0 +1,185 @@
+{% load static %}
+{% load url_filters %}
+{% load icons %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{% static 'tailwind/output.css' %}?v={{ VERSION }}">
+
+    <script src="{% static 'js/alpine-persist.min.js' %}" defer></script>
+    <script src="{% static 'js/alpine.min.js' %}" defer></script>
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+
+    <meta name="theme-color" content="#ffffff" />
+</head>
+
+<body class="" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="">
+        {% if not hide_sidebar %}
+            <div class="w-60 fixed top-16 bottom-0 left-0 shadow-md bg-slate-700 overflow-y-auto flex flex-col select-none" id="sidenav">
+
+                {% if request.path|path_startswith:"/masterdata" %}
+                    <div class="relative mt-1">
+                        <span class="relative">
+                            {% url 'firmenstamm' as cUrl %}
+                            <a class="font-semibold flex items-center text-sm py-4 px-4 h-12 overflow-hidden text-gray-200 text-ellipsis whitespace-nowrap rounded-sm hover:text-amber-600 hover:bg-amber-50 transition duration-300 ease-in-out
+                            {% if request.path == cUrl %}bg-slate-500{% endif %}" href="{{ cUrl }}">
+                                {% icon "landmark" "h-6 w-6 mr-2" %}
+                                <span>Stammdaten</span>
+                            </a>
+                        </span>
+                        <span class="relative">
+                            {% url 'firmenstamm' as cUrl %}
+                            <a class="flex items-center text-sm py-4 px-4 h-12 overflow-hidden text-gray-200 text-ellipsis whitespace-nowrap rounded-sm hover:text-amber-600 hover:bg-amber-50 transition duration-300 ease-in-out
+                            {% if request.path == cUrl %}bg-slate-500{% endif %}" href="{{ cUrl }}">
+                                {% icon "building-2" "w-6 h-6 mr-3 ml-4" %}
+                                <span class="{% if request.path == cUrl %}font-bold{% endif %}">Firmenstamm</span>
+                            </a>
+                        </span>
+
+                        <hr class="my-2 mx-2 border-amber-500" />
+
+                        <span class="relative">
+                            {% url 'user' as cUrl %}
+                            <a class="flex items-center text-sm py-4 px-4 h-12 overflow-hidden text-gray-200 text-ellipsis whitespace-nowrap rounded-sm hover:text-amber-600 hover:bg-amber-50 transition duration-300 ease-in-out
+                            {% if request.path == cUrl %}bg-slate-500{% endif %}" href="{{ cUrl }}">
+                                {% icon "users" "w-6 h-6 mr-3 ml-4" %}
+                                <span class="{% if request.path == cUrl %}font-bold{% endif %}">Benutzer</span>
+                            </a>
+                        </span>
+                        <span class="relative">
+                            {% url 'group' as cUrl %}
+                            <a class="flex items-center text-sm py-4 px-4 h-12 overflow-hidden text-gray-200 text-ellipsis whitespace-nowrap rounded-sm hover:text-amber-600 hover:bg-amber-50 transition duration-300 ease-in-out
+                            {% if request.path == cUrl %}bg-slate-500{% endif %}" href="{{ cUrl }}">
+                                {% icon "shield-check" "w-6 h-6 mr-3 ml-4" %}
+                                <span class="{% if request.path == cUrl %}font-bold{% endif %}">Gruppen</span>
+                            </a>
+                        </span>
+                    </div>
+                {% endif %}
+
+                <div class="mt-auto">
+                    <hr class="m-0 border-amber-500" />
+                    <p class="pt-2 px-4 text-sm text-gray-200">© {% now "Y" %} Constantin von Herbay</p>
+                    <div class="flex justify-between pb-2 px-4 text-xs text-gray-400">
+                        <span>Version {{ VERSION }}</span>
+                        <span>{{ VERSION_DATE }}</span>
+                    </div>
+                </div>
+
+            </div>
+        {% endif %}
+
+        <div class="fixed w-full grid grid-cols-12 bg-slate-700 text-gray-200
+                    px-2 h-16 items-center select-none border-amber-500 border-b-2">
+
+            <div class="pt-3 pb-4 pr-6 pl-2 col-span-3">
+                <a href="/">
+                    <div class="flex items-center">
+                        <div class="shrink-0">
+                            {% icon "circle-user" "h-10 w-10 text-gray-200" %}
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-semibold text-amber-500">{{ user.first_name }} {{ user.last_name }}</p>
+                        </div>
+
+                        {% icon "house" "ml-auto h-7 text-gray-200 pl-1 hover:text-amber-500 hover:scale-105 transition duration-300" title="Startseite" %}
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-span-6 inline-flex items-center justify-center font-bold text-xl tracking-widest text-gray-200">
+                <span class="text-amber-500">HG</span><span>CRM</span>
+            </div>
+
+            <div class="col-span-3 ml-auto inline-flex items-center justify-end gap-5 pr-8 text-gray-200">
+
+                <!-- Active company selector -->
+                {% if active_company %}
+                    <div x-data="{ open: false }" class="relative" @click.outside="open = false">
+                        <button type="button" @click="open = !open" {% if user_companies|length <= 1 %}disabled{% endif %}
+                                class="inline-flex items-center gap-2 text-sm rounded-lg px-3 py-1.5 bg-slate-600/60 {% if user_companies|length > 1 %}hover:bg-slate-600 cursor-pointer{% endif %}">
+                            {% icon "building-2" "h-4 w-4 text-amber-500 shrink-0" %}
+                            <span class="max-w-56 truncate">{{ active_company.name }}</span>
+                            {% if user_companies|length > 1 %}{% icon "chevron-down" "h-4 w-4 shrink-0" %}{% endif %}
+                        </button>
+                        {% if user_companies|length > 1 %}
+                            <div x-show="open" x-cloak x-transition
+                                 class="absolute right-0 mt-2 w-64 max-h-96 overflow-y-auto rounded-lg bg-slate-700 border border-slate-600 shadow-xl py-1 z-50">
+                                {% regroup user_companies by get_cluster_display as nav_groups %}
+                                {% for group in nav_groups %}
+                                    <div class="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wide text-amber-500/80">{{ group.grouper }}</div>
+                                    {% for c in group.list %}
+                                        <button type="button" hx-post="{% url 'set_company' c.pk %}" @click="open = false"
+                                                class="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left hover:bg-slate-600 cursor-pointer">
+                                            <span class="truncate">{{ c.name }}</span>
+                                            {% if c.pk == active_company.pk %}{% icon "check" "h-4 w-4 text-amber-500 shrink-0" %}{% endif %}
+                                        </button>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <span class="text-sm text-gray-400 italic">Keine Firma</span>
+                {% endif %}
+
+                {% url 'logout' as cUrl %}
+                <a class="text-md cursor-pointer hover:text-amber-500" href="{{ cUrl }}">Abmelden</a>
+            </div>
+        </div>
+
+        <div x-data="{
+                 visible: false,
+                 status: '',
+                 url: '',
+                 message: ''
+             }"
+             @htmx:response-error.window="
+                 visible = true;
+                 status = $event.detail.xhr.status;
+                 url = $event.detail.requestConfig ? $event.detail.requestConfig.path : '';
+                 message = $event.detail.xhr.status >= 500 ? 'Serverfehler — Änderungen wurden NICHT gespeichert.' : 'Anfrage fehlgeschlagen.';
+             "
+             @htmx:send-error.window="
+                 visible = true;
+                 status = 0;
+                 url = '';
+                 message = 'Verbindungsfehler — Änderungen wurden NICHT gespeichert.';
+             "
+             x-show="visible"
+             x-cloak
+             class="fixed top-20 right-4 z-[100] w-[28rem] max-w-[90vw]">
+            <div class="rounded-lg border border-red-500 bg-red-950/95 text-red-50 shadow-xl p-4 flex items-start">
+                {% icon "triangle-alert" "h-5 w-5 mr-3 mt-0.5 text-red-400 shrink-0" %}
+                <div class="flex-1 text-sm">
+                    <div class="font-semibold" x-text="message"></div>
+                    <div class="mt-1 text-xs text-red-200/80" x-show="status || url">
+                        <span x-show="status" x-text="'HTTP ' + status"></span>
+                        <span x-show="status && url"> · </span>
+                        <span x-show="url" x-text="url"></span>
+                    </div>
+                </div>
+                <button type="button" @click="visible = false" class="ml-3 text-red-200 hover:text-white cursor-pointer">
+                    {% icon "x" "h-5 w-5" %}
+                </button>
+            </div>
+        </div>
+
+        <div class="{% if not hide_sidebar %}ml-60 px-4{% endif %} bg-slate-200 min-h-screen text-gray-700 pt-20 pb-8">
+            <main>
+                {% block content %}
+                {% endblock %}
+            </main>
+        </div>
+
+    </div>
+</body>
+
+</html>

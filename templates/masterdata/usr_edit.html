@@ -1,0 +1,149 @@
+{% load widget_tweaks %}
+{% load icons %}
+
+<form id="edit-form"
+      hx-post="{% url 'user' %}{% if pk != '0' %}{{ pk }}{% else %}0{% endif %}/"
+      hx-trigger="submit"
+      hx-swap="outerHTML"
+      x-data="{submitted: {% if success %}1{% else %}-1{% endif %}, currentTab: $persist('Stammdaten').using(sessionStorage)}"
+      @keyup="submitted = 0"
+      @change="submitted = 0"
+      @beforeunload.window="if (submitted == 0) $event.preventDefault()"
+      action="#">
+
+    <h2 class="text-lg font-bold text-white">{% if pk != '0' %}Benutzer "{{ form.username.value }}" bearbeiten{% else %}Neuen Benutzer erstellen{% endif %}</h2>
+    <hr class="h-px my-3 border-0 bg-amber-500" />
+
+    <!-- Tabs -->
+    <div class="border-b border-gray-700 mb-4">
+        <ul class="flex flex-wrap -mb-px text-sm font-medium text-gray-400">
+            <li class="mr-2" @click="currentTab = 'Stammdaten'">
+                <a href="#" class="inline-flex items-center gap-2 p-3 border-b-2 rounded-t-lg border-transparent hover:text-gray-200"
+                   :class="currentTab == 'Stammdaten' && 'text-amber-500 border-amber-500'">{% icon "id-card" "h-4 w-4" %} Stammdaten</a>
+            </li>
+            <li class="mr-2" @click="currentTab = 'Firmen'">
+                <a href="#" class="inline-flex items-center gap-2 p-3 border-b-2 rounded-t-lg border-transparent hover:text-gray-200"
+                   :class="currentTab == 'Firmen' && 'text-amber-500 border-amber-500'">{% icon "building-2" "h-4 w-4" %} Firmenzugehörigkeit</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Tab: Stammdaten -->
+    <div x-show="currentTab == 'Stammdaten'">
+        <div class="grid grid-cols-4 gap-x-4 gap-y-3 mb-4">
+
+            <!-- Konto -->
+            <h3 class="{{ header_css }}">Konto</h3>
+            <div>
+                <label for="username" class="{{ label_css }}">Benutzername</label>
+                {% render_field form.username class=field_css %}
+            </div>
+            <div>
+                <label for="password" class="{{ label_css }}">Passwort</label>
+                {% render_field form.password class=field_css %}
+                <p class="mt-1 text-xs text-gray-400">{{ form.password.help_text }}</p>
+            </div>
+            <div>
+                <label for="first_name" class="{{ label_css }}">Vorname</label>
+                {% render_field form.first_name class=field_css %}
+            </div>
+            <div>
+                <label for="last_name" class="{{ label_css }}">Nachname</label>
+                {% render_field form.last_name class=field_css %}
+            </div>
+            <div class="col-span-2">
+                <label for="email" class="{{ label_css }}">E-Mail</label>
+                {% render_field form.email class=field_css %}
+            </div>
+            <div class="col-span-2">
+                <label class="{{ label_css }}">Letzter Login</label>
+                <div class="text-sm text-gray-300 py-2">
+                    {% if form.instance.last_login %}{{ form.instance.last_login|date:"d.m.Y, H:i" }} Uhr{% else %}<span class="text-gray-500 italic">Noch nie angemeldet</span>{% endif %}
+                </div>
+            </div>
+
+            <!-- Organisation -->
+            <h3 class="{{ header_css }} mt-2">Organisation</h3>
+            <div>
+                <label for="job_title" class="{{ label_css }}">Position</label>
+                {% render_field form.job_title class=field_css %}
+            </div>
+            <div>
+                <label for="department" class="{{ label_css }}">Abteilung</label>
+                {% render_field form.department class=field_css %}
+            </div>
+            <div>
+                <label for="preferred_language" class="{{ label_css }}">Sprache</label>
+                {% render_field form.preferred_language class=field_css %}
+            </div>
+
+            <!-- Berechtigungen -->
+            <h3 class="{{ header_css }} mt-2">Berechtigungen</h3>
+            <div class="col-span-2 flex flex-col gap-2 pt-1">
+                <label class="inline-flex items-center gap-2 text-sm text-white">
+                    {% render_field form.is_active class=check_css %} Aktiv
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-white">
+                    {% render_field form.is_staff class=check_css %} Mitarbeiter (Verwaltungszugriff)
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-white">
+                    {% render_field form.is_superuser class=check_css %} Administrator (alle Rechte)
+                </label>
+            </div>
+            <div class="col-span-2">
+                <label for="groups" class="{{ label_css }}">Gruppen</label>
+                {% render_field form.groups class=field_css size="6" %}
+            </div>
+
+            <!-- OTP -->
+            <h3 class="{{ header_css }} mt-2">Zwei-Faktor-Authentifizierung</h3>
+            <div class="col-span-4 text-sm text-gray-300">
+                Status:
+                {% if form.instance.pk and form.instance.profile.otp_enabled %}
+                    <span class="text-green-400 font-medium">Aktiv</span>
+                {% else %}
+                    <span class="text-gray-400 font-medium">Inaktiv</span>
+                    <span class="text-gray-500">— Einrichtung erfolgt durch den Benutzer beim nächsten Login.</span>
+                {% endif %}
+            </div>
+            {% if form.instance.pk and form.instance.profile.otp_enabled %}
+            <div class="col-span-4">
+                <label class="inline-flex items-center gap-2 text-sm text-white">
+                    {% render_field form.reset_otp class=check_css %} 2FA zurücksetzen (erzwingt Neueinrichtung beim nächsten Login)
+                </label>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Tab: Firmenzugehörigkeit -->
+    <div x-show="currentTab == 'Firmen'" x-cloak class="mb-4">
+        <h3 class="{{ header_css }}">Firmenzugehörigkeit</h3>
+        <p class="text-sm text-gray-400 mt-2 mb-4">Wähle, auf welche Firmen dieser Benutzer zugreifen darf (mindestens eine).</p>
+
+        {% if companies_qs %}
+            {% regroup companies_qs by get_cluster_display as cluster_groups %}
+            <div class="grid grid-cols-2 gap-x-8 gap-y-5">
+                {% for group in cluster_groups %}
+                    <div>
+                        <div class="text-amber-500 text-xs font-semibold uppercase tracking-wide mb-2 border-b border-gray-700 pb-1">{{ group.grouper }}</div>
+                        <div class="flex flex-col gap-2">
+                            {% for c in group.list %}
+                                <label class="inline-flex items-center gap-2 text-sm text-white">
+                                    <input type="checkbox" name="companies" value="{{ c.pk }}" class="{{ check_css }}" {% if c.pk in selected_company_ids %}checked{% endif %}>
+                                    {{ c.name }}{% if c.company_number %} <span class="text-gray-500">({{ c.company_number }})</span>{% endif %}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-sm text-gray-500 italic">Noch keine Firmen angelegt. Lege zuerst unter „Firmenstamm“ eine Firma an.</p>
+        {% endif %}
+    </div>
+
+    {% include 'partials/editButtons.html' %}
+
+</form>
